@@ -1,98 +1,378 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from "react";
+import { router } from "expo-router";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  SafeAreaView,
+  ScrollView,
+} from "react-native";
 
-export default function HomeScreen() {
+import { Ionicons } from "@expo/vector-icons";
+
+import { auth } from "../../firebaseconfig";
+
+import { signInWithEmailAndPassword } from "firebase/auth";
+
+export default function SignInScreen() {
+  const [rememberMe, setRememberMe] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      alert("Please enter email and password");
+      return;
+    }
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+
+      const userId = userCredential.user.uid;
+
+      alert("Login Successful!");
+
+      router.push({
+        pathname: "/home",
+        params: {
+          userId,
+        },
+      });
+    } catch (error) {
+      console.log(error);
+      alert("Invalid Email or Password");
+    }
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
+        {/* Top Background */}
+        <View style={styles.topSection}>
+          {/* Paw Prints */}
+          <Text style={[styles.paw, styles.paw1]}>🐾</Text>
+          <Text style={[styles.paw, styles.paw2]}>🐾</Text>
+          <Text style={[styles.paw, styles.paw3]}>🐾</Text>
+          <Text style={[styles.paw, styles.paw4]}>🐾</Text>
+          <Text style={[styles.paw, styles.paw5]}>🐾</Text>
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Main White Container */}
+        <View style={styles.formContainer}>
+          {/* Logo */}
+          <View style={styles.logoContainer}>
+            <Text style={styles.logo}>
+              🐶 XP🐾wsure
+            </Text>
+          </View>
+
+          {/* Email */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>
+              Email Address
+            </Text>
+
+            <TextInput
+              style={styles.input}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+              placeholder="Enter email"
+            />
+          </View>
+
+          {/* Password */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>
+              Password
+            </Text>
+
+            <TextInput
+              style={styles.input}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Enter password"
+            />
+          </View>
+
+          {/* Remember + Forgot */}
+          <View style={styles.row}>
+            <TouchableOpacity
+              style={styles.rememberContainer}
+              onPress={() => setRememberMe(!rememberMe)}
+            >
+              <View style={styles.checkbox}>
+                {rememberMe && (
+                  <Ionicons
+                    name="checkmark"
+                    size={14}
+                    color="#8B4513"
+                  />
+                )}
+              </View>
+
+              <Text style={styles.rememberText}>
+                Remember me
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity>
+              <Text style={styles.forgotText}>
+                Forgot Password?
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Sign In Button */}
+          <TouchableOpacity
+            style={styles.signInButton}
+            onPress={handleLogin}
+          >
+            <Text style={styles.signInText}>
+              Sign In
+            </Text>
+          </TouchableOpacity>
+
+          {/* Footer */}
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>
+              Don't have an account?
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => router.push("./registerfirestore")}
+            >
+              <Text style={styles.signUpText}>
+                Sign up
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* BOTTOM TAB */}
+      <View style={styles.bottomTab}></View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#F5DFC4",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  topSection: {
+    height: 210,
+    backgroundColor: "#F5DFC4",
+    position: "relative",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
+
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 55,
+    marginLeft: 20,
+  },
+
+  backText: {
+    fontSize: 20,
+    color: "#3B2416",
+    fontWeight: "600",
+  },
+
+  paw: {
+    position: "absolute",
+    fontSize: 55,
+    opacity: 0.35,
+  },
+
+  paw1: {
+    top: 15,
+    left: 140,
+  },
+
+  paw2: {
+    top: 10,
+    right: 30,
+  },
+
+  bottomTab: {
+    position: "absolute",
     bottom: 0,
     left: 0,
-    position: 'absolute',
+    right: 0,
+    height: 50,
+    backgroundColor: "#FFF",
+    borderTopWidth: 1,
+    borderTopColor: "#EEE",
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    paddingBottom: 15,
+  },
+
+  tabItem: {
+    alignItems: "center",
+  },
+
+  tabText: {
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  activeTabText: {
+    fontSize: 12,
+    marginTop: 4,
+    fontWeight: "700",
+  },
+
+  scanButton: {
+    width: 68,
+    height: 68,
+    borderRadius: 999,
+    backgroundColor: "#F5D9AA",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: -35,
+  },
+
+  paw3: {
+    top: 70,
+    left: 25,
+  },
+
+  paw4: {
+    top: 85,
+    right: 90,
+  },
+
+  paw5: {
+    top: 90,
+    right: 10,
+  },
+
+  formContainer: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 55,
+    borderTopRightRadius: 55,
+    marginTop: -20,
+    paddingHorizontal: 28,
+    paddingTop: 25,
+    paddingBottom: 80,
+    minHeight: 700,
+  },
+
+  logoContainer: {
+    alignItems: "center",
+    marginBottom: 35,
+  },
+
+  logo: {
+    fontSize: 36,
+    fontWeight: "900",
+    color: "#3B2416",
+  },
+
+  inputGroup: {
+    marginBottom: 20,
+  },
+
+  label: {
+    fontSize: 15,
+    color: "#3B2416",
+    marginBottom: 8,
+    fontWeight: "600",
+  },
+
+  input: {
+    height: 55,
+    borderWidth: 1.5,
+    borderColor: "#D9C7B8",
+    borderRadius: 16,
+    paddingHorizontal: 18,
+    fontSize: 16,
+    backgroundColor: "#FFF",
+  },
+
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 5,
+    marginBottom: 30,
+  },
+
+  rememberContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderWidth: 1.5,
+    borderColor: "#8B4513",
+    borderRadius: 5,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 8,
+  },
+
+  rememberText: {
+    color: "#8A817C",
+    fontSize: 14,
+  },
+
+  forgotText: {
+    color: "#8B4513",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+
+  signInButton: {
+    backgroundColor: "#8B4513",
+    height: 58,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  signInText: {
+    color: "#FFF",
+    fontSize: 24,
+    fontWeight: "800",
+  },
+
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 25,
+  },
+
+  footerText: {
+    color: "#8A817C",
+    fontSize: 14,
+    marginRight: 4,
+  },
+
+  signUpText: {
+    color: "#8B4513",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });
